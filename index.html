@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon180.png"><link rel="icon" href="./icon192.png"><meta name="theme-color" content="#101b25"><meta name="apple-mobile-web-app-capable" content="yes"> <title>爐燈・鎮魂｜v0.9.5.5 朋友試玩版</title>
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon180.png"><link rel="icon" href="./icon192.png"><meta name="theme-color" content="#101b25"><meta name="apple-mobile-web-app-capable" content="yes"> <title>爐燈・鎮魂｜v0.9.5.6 朋友試玩版</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#07090c;color:#edcd9e;display:grid;place-items:center;height:100dvh;overflow:hidden}canvas{width:min(100vw,56.25vh);width:min(100vw,56.25dvh);height:auto;touch-action:none;user-select:none}p{position:absolute;letter-spacing:.3em;pointer-events:none}canvas.wide{width:min(100vw,177.777dvh)}
 @media (orientation:portrait){canvas.wide{position:fixed;left:50%;top:50%;width:min(100dvh,177.777vw);transform:translate(-50%,-50%) rotate(90deg)}}body{overflow:hidden}</style>
 <style>
@@ -1187,10 +1187,10 @@ function home(){
  glow(360,553,340,'#f78325',.33)
  portrait(102,144,773,351,273);portrait(103,576,773,351,273)
  forgeRing(360,740,163,now*.23,.9);lamp(360,558,296,now)
- btn(100,848,520,109,'單機模式',()=>choosing=true,true)
+ btn(100,848,520,109,'單機模式',startSolo,true)
  btn(100,982,520,109,'多人聯機模式',()=>notice=true)
  tx('聯機功能尚未開放',360,1139,21,dim)
- btn(445,22,249,73,'全螢幕 · 分享',()=>toolsPanel());tx('朋友試玩版   v0.9.5.5',360,1210,22,gold)
+ btn(445,22,249,73,'全螢幕 · 分享',()=>toolsPanel());tx('朋友試玩版   v0.9.5.6',360,1210,22,gold)
  if(notice){hits=[];box(0,0,720,1280,'#060a12cb',null);box(60,466,600,348,ink,gold)
  tx('多人聯機模式',360,548,34,gold);tx('此版本尚未開放聯機，請先體驗單機模式。',360,627,23,white)
  btn(154,690,412,83,'返回主頁',()=>notice=false,true)}
@@ -1244,12 +1244,18 @@ function duel(){
 
 let pageGuide=-1,player='',stored=true
 try{player=localStorage.getItem('ldNick')||''}catch{stored=false}
-function firstGuide(){
- try{if(localStorage.getItem('ldGuide')!=='1'){pageGuide=0;localStorage.setItem('ldGuide','1')}}catch{pageGuide=0}
+let guideShown=false
+function startSolo(){
+ if(!guideShown){
+  try{guideShown=localStorage.getItem('ldGuide')==='1'}catch{}
+ }
+ if(guideShown){choosing=true;return}
+ guideShown=true
+ pageGuide=0
 }
-firstGuide()
 function dismissGuide(){
  pageGuide=-1
+ if(scene==='title')choosing=true
  try{localStorage.setItem('ldGuide','1')}catch{}
 }
 function guide(){
@@ -1266,7 +1272,7 @@ function guide(){
  if(t===3){portrait(102,159,646,198);tx('⚔',365,556,54,gold);portrait(110,544,646,192)}
  ;[['開局送一名學徒，之後在兵營上方點「購買 1 名」。','每名學徒 1,000 金，選兵系再付 6,000 金升階。','新兵會自動上陣，滿陣後進入備戰席。'],['拖到空地自由站位，開戰後全軍自動接敵。','近戰放內圈增加生命，遠程放外圈加強射擊。','最下方七格是備戰席，這些士兵不會參戰。'],['在「合成表」追蹤 B1，分別升盾、弓至四階。','在備戰區按住鐵衛，羽射手會亮起。','拖到發光的羽射手上放開，命燈便會融合。'],['按「出戰」選路，留意對空、破盾和重擊要求。','一般關四面迎敵，首領關轉橫屏向右進攻。','戰鬥全自動，結算後用金幣招募或升階。']][t].forEach((line,i)=>tx(line,360,753+i*62,25,i===1?gold:paper,'center',571))
  if(t)btn(78,963,173,97,'上一步',()=>pageGuide--)
- btn(t?273:77,963,t?367:566,97,t===3?(scene==='title'?'返回主頁':'進入兵營'):'下一步',()=>{if(t<3)pageGuide++;else{dismissGuide();if(scene!=='title')enterHall()}},true)
+ btn(t?273:77,963,t?367:566,97,t===3?(scene==='title'?'選擇英雄':'進入兵營'):'下一步',()=>{if(t<3)pageGuide++;else{dismissGuide();if(scene!=='title')enterHall()}},true)
 }
 function toolsPanel(mode){
  let d=document.getElementById('options'),nick=document.getElementById('nickname'),info=document.getElementById('status')
@@ -1278,7 +1284,7 @@ function toolsPanel(mode){
  async function send(txt){try{if(navigator.share){await navigator.share({text:txt});return}await navigator.clipboard.writeText(txt);info.textContent='已複製，可貼到訊息傳給朋友。'}catch(e){if(e.name==='AbortError')return;info.textContent='請長按或選取下方文字複製。';let a=document.getElementById('manual');a.hidden=false;a.value=txt;a.select()}}
  document.getElementById('manual').hidden=true
  document.getElementById('invite').onclick=()=>send('一起試玩《爐燈》 '+url)
- document.getElementById('reportBtn').onclick=()=>{if(!feedback.value.trim())return feedback.focus();send('《爐燈》v0.9.5.5 '+(S&&!S.free?'第 '+S.round+' 關':'')+'　'+feedback.value.trim())}
+ document.getElementById('reportBtn').onclick=()=>{if(!feedback.value.trim())return feedback.focus();send('《爐燈》v0.9.5.6 '+(S&&!S.free?'第 '+S.round+' 關':'')+'　'+feedback.value.trim())}
  d.showModal();if(mode==='nick')nick.focus()
 }
 
