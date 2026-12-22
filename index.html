@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon180.png"><link rel="icon" href="./icon192.png"><meta name="theme-color" content="#101b25"><meta name="apple-mobile-web-app-capable" content="yes"> <title>爐燈・鎮魂｜v0.9.5.8 朋友試玩版</title>
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon180.png"><link rel="icon" href="./icon192.png"><meta name="theme-color" content="#101b25"><meta name="apple-mobile-web-app-capable" content="yes"> <title>爐燈・鎮魂｜v0.9.5.9 朋友試玩版</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#07090c;color:#edcd9e;display:grid;place-items:center;height:100dvh;overflow:hidden}canvas{width:min(100vw,56.25vh);width:min(100vw,56.25dvh);height:auto;touch-action:none;user-select:none}p{position:absolute;letter-spacing:.3em;pointer-events:none}canvas.wide{width:min(100vw,177.777dvh)}
 @media (orientation:portrait){canvas.wide{position:fixed;left:50%;top:50%;width:min(100dvh,177.777vw);transform:translate(-50%,-50%) rotate(90deg)}}body{overflow:hidden}</style>
 <style>
@@ -628,36 +628,42 @@ const foes=[
 ]
 const chapter=()=>gates.findIndex(n=>n>=S.round),king=()=>gates.includes(S.round),artId=k=>k===12?110:k<12?130+k:129+k
 const air=k=>[10,15].includes(k),pair=k=>k===13||k===15
-const limits=[40,40,55,55,70,70,70,85,85,100,100,130]
-const waves=k=>[6,6,8,8,10,13,10,12,16,14,14,18][k]
+const progress=(r=S.round)=>r-1-gates.filter(g=>g<r).length
+const duration=(r=S.round)=>30+5*progress(r)
 const noHeal=k=>k===7
 const trait=k=>noHeal(k)?'禁療':air(k)?'空中':k===9?'重擊':''
-const bossLife=[22500,28200,67800,56000,85400]
+const bossLife=[22500,27000,66600,56000,85400]
 bossLife.forEach((hp,i)=>{foes[12+i][2]=hp;foes[12+i][3]=[31,36,53,45,62][i]})
-const bounty=[1600,1800,1800,2100,2100,1900,2800,2600,2200,2900,3300,3000,250,400,550,750,950]
-function drop(k,g,boss=false){return boss?[60000,50000,140000,90000,250000][k-12]:bounty[k]*[1,2,4][g]}
+function drop(k,g,boss=false,r=S.round){
+ if(boss)return [60000,50000,140000,90000,250000][k-12]
+ const coin=k<12?1450+120*progress(r)+10*k:[250,400,550,750,950][k-12]
+ return coin*[1,2,4][g]
+}
 let loot=0,tally=[0,0,0],bossLoot=0
-const gap=k=>k>=12?k===16?6:7.5:(limits[k]-13)/(waves(k)-1)
-function prize(k){return k<12?5000+1000*k:10000+5000*(k-12)}
+const gap=k=>k>=12?k===16?.6:.75:(1280-18*progress()-8*k)/1000
+function prize(k,r=S.round){return k<12?13000+1000*progress(r):10000+5000*(k-12)}
 function enemyStats(k,add=false){
  if(add)return [[59,8],[106,13],[169,18],[212,22],[245,27]][k-12]
- return k>=12?foes[k].slice(2,4):foes[k].slice(2,4).map((v,j)=>Math.round(v*(k<8?(j?.46:.64):(j?.72:.86))))
+ if(k>=12)return foes[k].slice(2,4)
+ let i=progress()
+ return [68+16*i+3*i*i+4*k,8+2*i+Math.floor(.16*i*i)+k]
 }
 function spawn(){
  let k=route,b=k>=12
  function make(d,add,index){
  let boss=b&&!add,r=add?44:foes[k][4],range=r>120
- let a=d*P/4,rad=(d%2?442:370)+(add?Math.floor(index/4)*34:0),off=add?(Math.floor(index/4)-1)*59:wave%3*22-22
+ let a=d*P/4,rad=(d%2?442:370)+(add?Math.floor(index/4)*34:0),off=add?0:(index%3-1)*22
  let grade=boss?0:drawGrade(k)
  let [hp,atk]=graded(k,grade,add)
- if(add)hp=Math.round(hp*(1+Math.max(0,wave-5)*(k<14?.24:.43)))
+ if(add)hp=Math.round(hp*(1+Math.max(0,elapsed/(gap(k)*10)-5)*(k<14?.24:.43)))
  units.push({i:enemyImage(k,grade,add),grade,kind:add?-1:k,side:1,d,boss,hp,max:hp,armor:need(k)==='重擊',shield:[5,11].includes(k)?Math.round(hp*.28):0,air:!add&&air(k),hidden:k===2||k===10,x:b?(add?1147+Math.floor(index/5)*82:1010):cx+Math.cos(a)*rad-Math.sin(a)*off,y:b?cy+(add?(index%5-2)*89:pair(k)?(d?98:-98):0):cy+(Math.sin(a)*rad+Math.cos(a)*off)*iso,atk,range:r,ranged:range,cd:boss?1.56:k===9?1.9:1.27,t:[],delay:.35,face:b||d===0?-1:1,spd:add?68:foes[k][5]})
  }
- if(b&&!wave){make(0,false,0);if(pair(k))make(2,false,0)}
- let count=b?Math.min(10,50-units.filter(v=>v.side&&!v.boss&&v.hp).length):4
- for(let j=0;j<count;j++)make((j+wave)%4,b,j)
- if(count)wave++
- wait=count?gap(k):.5
+ if(b&&!spawned){make(0,false,0);if(pair(k))make(2,false,0)}
+ if(b&&units.filter(v=>v.side&&!v.boss&&v.hp).length>=50){wait=.2;return}
+ make(spawned%4,b,b?spawned%10:spawned)
+ spawned++
+ wait+=gap(k)
+
 }
 
 const ranks=['普通','精英','頭目'],tones=['#d0c4ab','#58e8de','#ffa957']
@@ -681,7 +687,7 @@ function capable(k){return !need(k)||S.board.slice(0,12).some(n=>tags(n).include
 // Preserve the previous average mix without imposing quotas.
 function odds(k){
  if(k>=12)return [.8,.1,.1]
- const chief=1/(4*waves(k))
+ const chief=.04
  return [.75-chief,.25,chief]
 }
 function drawGrade(k,random=Math.random){
@@ -733,7 +739,7 @@ function freeDrop(j,p){
  if(j!==k){S.board[k]=S.board[j];S.board[j]=0}
  slots[k]={x,y};save()
 }
-let S,scene='title',modal='',now=0,last=0,elapsed=0,speed=1,paused=false,mute=false,clock=0,toast='',expiry=0,units=[],shots=[],effects=[],base,route=0,wave=0,wait=0,kills=0,report={},anim,openId=37,tab=0,chosenSlot=0,gravePage=0,trail=[],tip=-1
+let S,scene='title',modal='',now=0,last=0,elapsed=0,speed=1,paused=false,mute=false,clock=0,toast='',expiry=0,units=[],shots=[],effects=[],base,route=0,spawned=0,wait=0,kills=0,report={},anim,openId=37,tab=0,chosenSlot=0,gravePage=0,trail=[],tip=-1
 function read(){try{
  let current=JSON.parse(localStorage.getItem(key));if(current)return current
  let old=JSON.parse(localStorage.getItem('Ludeng_09'));if(!old||old.end)return null
@@ -838,7 +844,7 @@ function launch(k){
  if(!S.board.slice(0,12).some(n=>n&&!isHero(n)))return say('請先招募或拖一名士兵上陣')
  if(king()?k!==12+chapter():k<0||k>=caps[chapter()])return
  if(!capable(k))return say('需要'+need(k)+'：'+hints[need(k)])
- camp();route=k;scene='battle';units=[];shots=[];effects=[];loot=bossLoot=0;tally=[0,0,0];kills=wave=0;clock=3;lastSound=-1
+ camp();route=k;scene='battle';units=[];shots=[];effects=[];loot=bossLoot=0;tally=[0,0,0];kills=spawned=wait=0;clock=3;lastSound=-1
  if(k>=12)base.x=98
  S.board.slice(0,12).forEach((n,j)=>{if(n)units.push(fighter(n,j))})
  if(k>=12)for(let u of units){u.home={x:166+u.x*.62,y:cy+(u.y-cy)*.79};Object.assign(u,u.home,{face:1})}
@@ -903,7 +909,8 @@ function impact(u,v){
 function advance(u,v,len){let d=distance(u,v);if(d<1)return;let f=Math.min(1,len/d);u.x+=(v.x-u.x)*f;u.y+=(v.y-u.y)*f;u.move=true}
 function tick(dt){
  elapsed+=dt;wait-=dt;clock-=dt
- if(wait<=0&&(route>=12||wave<waves(route)))spawn()
+ if(route<12&&elapsed+1e-8>=duration()){finish(base.hp>0);return}
+ if(wait<=1e-8)spawn()
  for(let z of effects)z.life-=dt;effects=effects.filter(z=>z.life>0)
  base.flash=(base.flash||0)-dt
  let hero=units.find(a=>a.i===S.hero&&a.hp>0)
@@ -958,15 +965,15 @@ function tick(dt){
  for(let p of shots){p.time+=dt;if(p.time>=p.dur)impact(p.u,p.v)}
  shots=shots.filter(p=>p.time<p.dur)
  units=units.filter(u=>!u.side||u.hp||u.fall>0||u.boss)
- let won=route>=12?!units.some(a=>a.boss&&a.hp):wave>=waves(route)&&!units.some(a=>a.side&&a.hp)
- if(!base.hp||won||elapsed>=limits[route])finish(!!base.hp&&won)
+ let won=route>=12&&!units.some(a=>a.boss&&a.hp)
+ if(!base.hp||won)finish(!!base.hp&&won)
 }
 function finish(win){
  if(scene!=="battle")return
  let lost=[]
  for(let u of units)if(!u.side&&!u.hp&&!isHero(u.i)){lost.push(u.i);S.dead.push(u.i);S.board[u.j]=0}
  let bonus=win?prize(route):0,gain=loot+bonus
- report={win,gain,bonus,loot,bossLoot,tally:tally.slice(),timeout:!win&&base.hp>0,kills,lost,r:S.round};S.gold+=bonus
+ report={win,gain,bonus,loot,bossLoot,tally:tally.slice(),kills,lost,r:S.round};S.gold+=bonus
  if(win&&S.round===20||!win&&!S.lives)S.end=true
  else{if(win)S.round++;else S.lives--}
  S.won=win&&S.end;scene='result';save()
@@ -1204,7 +1211,7 @@ function home(){
  btn(100,848,520,109,'單機模式',startSolo,true)
  btn(100,982,520,109,'多人聯機模式',()=>notice=true)
  tx('聯機功能尚未開放',360,1139,21,dim)
- btn(445,22,249,73,'全螢幕 · 分享',()=>toolsPanel());tx('朋友試玩版   v0.9.5.8',360,1210,22,gold)
+ btn(445,22,249,73,'全螢幕 · 分享',()=>toolsPanel());tx('朋友試玩版   v0.9.5.9',360,1210,22,gold)
  if(notice){hits=[];box(0,0,720,1280,'#060a12cb',null);box(60,466,600,348,ink,gold)
  tx('多人聯機模式',360,548,34,gold);tx('此版本尚未開放聯機，請先體驗單機模式。',360,627,23,white)
  btn(154,690,412,83,'返回主頁',()=>notice=false,true)}
@@ -1284,7 +1291,7 @@ function guide(){
  if(t===1){ellipse(360,562,211,108,null,jade,3);ellipse(360,562,105,59,null,gold,3);lamp(360,532,132,now);portrait(4,246,582,130);portrait(8,564,582,134)}
  if(t===2){[4,8,37].forEach((n,i)=>{portrait(n,159+202*i,602,148,153);tx(names[n],159+202*i,645,24,gold)});tx('＋',255,543,30,white);tx('→',465,543,29,white)}
  if(t===3){portrait(102,159,646,198);tx('⚔',365,556,54,gold);portrait(110,544,646,192)}
- ;[['開局送一名學徒，之後在兵營上方點「購買 1 名」。','每名學徒 1,000 金，選兵系再付 6,000 金升階。','新兵會自動上陣，滿陣後進入備戰席。'],['拖到空地自由站位，開戰後全軍自動接敵。','近戰放內圈增加生命，遠程放外圈加強射擊。','最下方七格是備戰席，這些士兵不會參戰。'],['在「合成表」追蹤 B1，分別升盾、弓至四階。','在備戰區按住鐵衛，羽射手會亮起。','拖到發光的羽射手上放開，命燈便會融合。'],['按「出戰」選路，留意對空、破盾和重擊要求。','一般關四面迎敵，首領關轉橫屏向右進攻。','擊殺立即得金，限時清敵另有通關獎金。']][t].forEach((line,i)=>tx(line,360,753+i*62,25,i===1?gold:paper,'center',571))
+ ;[['開局送一名學徒，之後在兵營上方點「購買 1 名」。','每名學徒 1,000 金，選兵系再付 6,000 金升階。','新兵會自動上陣，滿陣後進入備戰席。'],['拖到空地自由站位，開戰後全軍自動接敵。','近戰放內圈增加生命，遠程放外圈加強射擊。','最下方七格是備戰席，這些士兵不會參戰。'],['在「合成表」追蹤 B1，分別升盾、弓至四階。','在備戰區按住鐵衛，羽射手會亮起。','拖到發光的羽射手上放開，命燈便會融合。'],['按「出戰」選路，留意對空、破盾和重擊要求。','一般關四面迎敵，首領關轉橫屏向右進攻。','擊殺立即得金，守到時間結束另有通關獎金。']][t].forEach((line,i)=>tx(line,360,753+i*62,25,i===1?gold:paper,'center',571))
  if(t)btn(78,963,173,97,'上一步',()=>pageGuide--)
  btn(t?273:77,963,t?367:566,97,t===3?(scene==='title'?'選擇英雄':'進入兵營'):'下一步',()=>{if(t<3)pageGuide++;else{dismissGuide();if(scene!=='title')enterHall()}},true)
 }
@@ -1298,7 +1305,7 @@ function toolsPanel(mode){
  async function send(txt){try{if(navigator.share){await navigator.share({text:txt});return}await navigator.clipboard.writeText(txt);info.textContent='已複製，可貼到訊息傳給朋友。'}catch(e){if(e.name==='AbortError')return;info.textContent='請長按或選取下方文字複製。';let a=document.getElementById('manual');a.hidden=false;a.value=txt;a.select()}}
  document.getElementById('manual').hidden=true
  document.getElementById('invite').onclick=()=>send('一起試玩《爐燈》 '+url)
- document.getElementById('reportBtn').onclick=()=>{if(!feedback.value.trim())return feedback.focus();send('《爐燈》v0.9.5.8 '+(S&&!S.free?'第 '+S.round+' 關':'')+'　'+feedback.value.trim())}
+ document.getElementById('reportBtn').onclick=()=>{if(!feedback.value.trim())return feedback.focus();send('《爐燈》v0.9.5.9 '+(S&&!S.free?'第 '+S.round+' 關':'')+'　'+feedback.value.trim())}
  d.showModal();if(mode==='nick')nick.focus()
 }
 
@@ -1324,7 +1331,7 @@ function main(){
  board()
  box(0,0,720,65,'#090f17','#967242')
  tx(S.free?'試煉場':'第 '+S.round+' / 20 關',20,32,24,white,'left')
- tx('金 '+fmt(S.gold),241,32,24,gold,'center',189);if(battling)tx(Math.max(0,Math.ceil(limits[route]-elapsed))+' 秒',414,32,25,limits[route]-elapsed<=10?'#ff9275':gold);else btn(339,5,145,54,'兵營 ›',()=>enterHall(),true)
+ tx('金 '+fmt(S.gold),241,32,24,gold,'center',189);if(battling)tx(Math.max(0,Math.ceil(duration()-elapsed))+' 秒',414,32,25,duration()-elapsed<=10?'#ff9275':gold);else btn(339,5,145,54,'兵營 ›',()=>enterHall(),true)
  if(battling){
  btn(493,5,97,54,speed+'×',()=>speed=3-speed)
  btn(598,5,115,54,paused?'繼續':'暫停',()=>paused=!paused,true)
@@ -1333,7 +1340,7 @@ function main(){
  let target=roster[S.track],path=target?.inputs||[]
  if(battling){
  let boss=units.find(u=>u.boss)
- tx(foes[route][0]+'　·　'+wave+(route<12?' / '+waves(route):'')+' 波',18,738,25,gold,'left');tx((trait(route)||'')+'　擊破 '+kills+'　+'+fmt(loot)+' 金',694,738,22,paper,'right',365)
+ tx(foes[route][0]+'　·　'+'守護命燈',18,738,25,gold,'left');tx((trait(route)||'')+'　擊破 '+kills+'　+'+fmt(loot)+' 金',694,738,22,paper,'right',365)
  bar(21,768,678,16,base.hp/base.max,'#ffaf46')
  if(boss){let bs=units.filter(a=>a.boss)
  bs.forEach((a,j)=>{let x=bs.length===1?360:195+330*j
@@ -1549,17 +1556,17 @@ function popup(){
  tx(ranks[j]+' '+rate(k,j),xx,867,21,tones[j])
  tx('血 '+hp+'  攻 '+atk,xx,896,19,paper);tx('+'+fmt(drop(k,j))+' 金',xx,923,21,gold)
  }
- tx(limits[k]+' 秒　'+waves(k)+' 波共 '+waves(k)*4+' 敵　·　通關 +'+fmt(prize(k))+' 金',360,962,22,paper)
+ tx('守住 '+duration()+' 秒　·　通關 +'+fmt(prize(k))+' 金',360,962,22,paper)
  }else{
  let x=360
  tx(f[0]+(pair(k)?' × 2':''),x,699,34,gold)
  tx(f[1],x,757,24,air(k)?'#ffab7a':jade,'center',390)
  tx('生命 '+fmt(f[2])+'　攻擊 '+f[3],x,812,23,paper)
- tx(boss?(pair(k)?'雙王右側進場':'右側進場')+'　每 '+gap(k)+' 秒增援':waves(k)+' 波隨機　共 '+waves(k)*4+' 敵　間隔 '+gap(k)+' 秒',x,860,21,dim)
+ tx((pair(k)?'雙王右側進場':'右側進場')+'　·　持續增援',x,860,21,dim)
  tx('每王 +'+fmt(drop(k,0,true))+'　通關 +'+fmt(prize(k))+' 金',x,906,23,gold);tx('增援掉金　'+ranks.map((r,j)=>r+' '+fmt(drop(k,j))).join('　'),x,953,20,paper)
  }
  let issue=!armed?'請先招募一名士兵':!capable(k)?'缺'+need(k)+'　請上陣'+hints[need(k)] :''
- tx(issue||(need(k)?need(k)+'已備　·　':'')+(boss?'第七波起增援生命逐波提高':noHeal(k)?'禁療期間護盾有效':'限時清敵，失守保留掉金'),360,1014,23,issue?'#ff9773':dim)
+ tx(issue||(need(k)?need(k)+'已備　·　':'')+(boss?'增援生命隨時間逐漸提高':noHeal(k)?'禁療期間護盾有效':'守到倒數結束，失守保留掉金'),360,1014,23,issue?'#ff9773':dim)
  btn(74,1047,572,92,issue?'返回布陣':'迎戰　›',()=>issue?closePanel():launch(k),true)
  return}
  if(modal==='grave'){
@@ -1581,7 +1588,7 @@ function popup(){
  btn(366,1024,308,90,'返回主頁',()=>{choosing=false;scene='title';closePanel()})
 }
 function result(){
- board();panel(report.win?(S.won?'鎮魂成功':'守燈成功'):report.timeout?'時間耗盡':'命燈熄滅')
+ board();panel(report.win?(S.won?'鎮魂成功':'守燈成功'):'命燈熄滅')
  lamp(360,425,257,now)
  tx('第 '+report.r+' 關　'+foes[route][0]+'　擊破 '+report.kills,360,580,24,paper);tx(ranks.map((n,i)=>n+' '+report.tally[i]).join('　')+(report.bossLoot?'　首領 +'+fmt(report.bossLoot):''),360,620,21,dim)
  tx('擊殺 '+fmt(report.loot)+'　通關 '+fmt(report.bonus)+'　共 +'+fmt(report.gain)+' 金',360,670,25,gold,'center',585)
