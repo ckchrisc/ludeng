@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon180.png"><link rel="icon" href="./icon192.png"><meta name="theme-color" content="#101b25"><meta name="apple-mobile-web-app-capable" content="yes"> <title>爐燈・鎮魂｜v0.9.5.11 朋友試玩版</title>
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon180.png"><link rel="icon" href="./icon192.png"><meta name="theme-color" content="#101b25"><meta name="apple-mobile-web-app-capable" content="yes"> <title>爐燈・鎮魂｜v0.9.5.12 朋友試玩版</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#07090c;color:#edcd9e;display:grid;place-items:center;height:100dvh;overflow:hidden}canvas{width:min(100vw,56.25vh);width:min(100vw,56.25dvh);height:auto;touch-action:none;user-select:none}p{position:absolute;letter-spacing:.3em;pointer-events:none}canvas.wide{width:min(100vw,177.777dvh)}
 @media (orientation:portrait){canvas.wide{position:fixed;left:50%;top:50%;width:min(100dvh,177.777vw);transform:translate(-50%,-50%) rotate(90deg)}}body{overflow:hidden}</style>
 <style>
@@ -634,14 +634,14 @@ const noHeal=k=>k===7
 const trait=k=>noHeal(k)?'禁療':air(k)?'空中':k===9?'重擊':''
 const bossLife=[22500,27000,66600,56000,85400]
 bossLife.forEach((hp,i)=>{foes[12+i][2]=hp;foes[12+i][3]=[31,36,53,45,62][i]})
-function drop(k,g,boss=false,r=S.round){
+function drop(k,g,boss=false){
  if(boss)return [60000,50000,140000,90000,250000][k-12]
- const coin=k<12?1450+120*progress(r)+10*k:[250,400,550,750,950][k-12]
+ const coin=k<12?1450+160*k:[250,400,550,750,950][k-12]
  return coin*[1,2,4][g]
 }
 let loot=0,tally=[0,0,0],bossLoot=0
 const gap=k=>k>=12?k===16?.6:.75:5
-function prize(k,r=S.round){return k<12?13000+1000*progress(r):10000+5000*(k-12)}
+function prize(k){return k<12?14000+1000*k:10000+5000*(k-12)}
 function enemyStats(k,add=false){
  if(add)return [[59,8],[106,13],[169,18],[212,22],[245,27]][k-12]
  if(k>=12)return foes[k].slice(2,4)
@@ -1206,7 +1206,7 @@ function home(){
  btn(100,848,520,109,'單機模式',startSolo,true)
  btn(100,982,520,109,'多人聯機模式',()=>notice=true)
  tx('聯機功能尚未開放',360,1139,21,dim)
- btn(445,22,249,73,'全螢幕 · 分享',()=>toolsPanel());tx('朋友試玩版   v0.9.5.11',360,1210,22,gold)
+ btn(445,22,249,73,'全螢幕 · 分享',()=>toolsPanel());tx('朋友試玩版   v0.9.5.12',360,1210,22,gold)
  if(notice){hits=[];box(0,0,720,1280,'#060a12cb',null);box(60,466,600,348,ink,gold)
  tx('多人聯機模式',360,548,34,gold);tx('此版本尚未開放聯機，請先體驗單機模式。',360,627,23,white)
  btn(154,690,412,83,'返回主頁',()=>notice=false,true)}
@@ -1300,7 +1300,7 @@ function toolsPanel(mode){
  async function send(txt){try{if(navigator.share){await navigator.share({text:txt});return}await navigator.clipboard.writeText(txt);info.textContent='已複製，可貼到訊息傳給朋友。'}catch(e){if(e.name==='AbortError')return;info.textContent='請長按或選取下方文字複製。';let a=document.getElementById('manual');a.hidden=false;a.value=txt;a.select()}}
  document.getElementById('manual').hidden=true
  document.getElementById('invite').onclick=()=>send('一起試玩《爐燈》 '+url)
- document.getElementById('reportBtn').onclick=()=>{if(!feedback.value.trim())return feedback.focus();send('《爐燈》v0.9.5.11 '+(S&&!S.free?'第 '+S.round+' 關':'')+'　'+feedback.value.trim())}
+ document.getElementById('reportBtn').onclick=()=>{if(!feedback.value.trim())return feedback.focus();send('《爐燈》v0.9.5.12 '+(S&&!S.free?'第 '+S.round+' 關':'')+'　'+feedback.value.trim())}
  d.showModal();if(mode==='nick')nick.focus()
 }
 
@@ -1577,7 +1577,7 @@ function popup(){
  tx(re?'新遊戲會覆蓋目前進度':'遣返後無法從墓地復活',360,510,30)
  btn(135,712,450,97,'確認',()=>{if(re)fresh(chosenSlot);else{S.gold+=fee(S.board[chosenSlot]);S.board[chosenSlot]=0;save();closePanel()}},true);return}
  panel('守燈手記',closePanel)
- ;['新局贈一名學徒，其後每名 1,000 金。','點場上士兵可直接前往兵營進化。','燈芯門拖至英雄可覺醒，倒下下戰歸隊。','戟陣與墨系破盾並增傷 25%，盾陶重擊碎甲。','第 4、9、13、17、20 關為首領戰。','內圈生命 +35%，外圈遠程射程及攻速提升。','備戰席不上陣。點合成表可追蹤材料。','擊殺即得金，失守保留，通關另有獎金。','一階兵需一名學徒和 6,000 金。','命燈熄滅扣一次重試，遠程可對空。','剩餘重試　'+S.lives].forEach((s,i)=>tx(s,64,254+i*67,24,i%2?paper:gold,'left',594))
+ ;['新局贈一名學徒，其後每名 1,000 金。','點場上士兵可直接前往兵營進化。','燈芯門拖至英雄可覺醒，倒下下戰歸隊。','戟陣與墨系破盾並增傷 25%，盾陶重擊碎甲。','第 4、9、13、17、20 關為首領戰。','內圈生命 +35%，外圈遠程射程及攻速提升。','備戰席不上陣。點合成表可追蹤材料。','各路線掉金固定，擊殺即得，失守保留。','一階兵需一名學徒和 6,000 金。','命燈熄滅扣一次重試，遠程可對空。','剩餘重試　'+S.lives].forEach((s,i)=>tx(s,64,254+i*67,24,i%2?paper:gold,'left',594))
  btn(46,1024,305,90,'新手教學',()=>{closePanel();pageGuide=0},true)
  btn(366,1024,308,90,'返回主頁',()=>{choosing=false;scene='title';closePanel()})
 }
