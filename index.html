@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon180.png"><link rel="icon" href="./icon192.png"><meta name="theme-color" content="#101b25"><meta name="apple-mobile-web-app-capable" content="yes"> <title>爐燈・鎮魂｜v0.9.5.7 朋友試玩版</title>
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon180.png"><link rel="icon" href="./icon192.png"><meta name="theme-color" content="#101b25"><meta name="apple-mobile-web-app-capable" content="yes"> <title>爐燈・鎮魂｜v0.9.5.8 朋友試玩版</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#07090c;color:#edcd9e;display:grid;place-items:center;height:100dvh;overflow:hidden}canvas{width:min(100vw,56.25vh);width:min(100vw,56.25dvh);height:auto;touch-action:none;user-select:none}p{position:absolute;letter-spacing:.3em;pointer-events:none}canvas.wide{width:min(100vw,177.777dvh)}
 @media (orientation:portrait){canvas.wide{position:fixed;left:50%;top:50%;width:min(100dvh,177.777vw);transform:translate(-50%,-50%) rotate(90deg)}}body{overflow:hidden}</style>
 <style>
@@ -614,7 +614,7 @@ const foes=[
  ['噬火獒','撲擊延後英雄施法',266,35,46,101,76],
  ['咒淵行者','遠射削弱攻擊',350,46,180,67,89],
  ['墮甲軍','護盾・快速增援',445,48,46,79,102],
- ['翼石鬼','飛行・需遠程',480,53,55,95,115],
+ ['翼石鬼','地面突襲',480,53,55,95,115],
  ['寒江靈','遠射降低攻速',535,60,186,70,129],
  ['血骨斧兵','疾攻・吸血',660,74,50,93,142],
  ['吞山屠夫','高生命重擊',995,95,60,57,158],
@@ -627,11 +627,11 @@ const foes=[
  ['斷燈冥主','半血狂暴・密集增援',18500,116,87,48,500]
 ]
 const chapter=()=>gates.findIndex(n=>n>=S.round),king=()=>gates.includes(S.round),artId=k=>k===12?110:k<12?130+k:129+k
-const air=k=>[6,10,15].includes(k),pair=k=>k===13||k===15
+const air=k=>[10,15].includes(k),pair=k=>k===13||k===15
 const limits=[40,40,55,55,70,70,70,85,85,100,100,130]
 const waves=k=>[6,6,8,8,10,13,10,12,16,14,14,18][k]
-const noHeal=k=>[5,7,11].includes(k)
-const trait=k=>noHeal(k)?'禁療':air(k)?'空中':[8,9].includes(k)?'重擊':''
+const noHeal=k=>k===7
+const trait=k=>noHeal(k)?'禁療':air(k)?'空中':k===9?'重擊':''
 const bossLife=[22500,28200,67800,56000,85400]
 bossLife.forEach((hp,i)=>{foes[12+i][2]=hp;foes[12+i][3]=[31,36,53,45,62][i]})
 const bounty=[1600,1800,1800,2100,2100,1900,2800,2600,2200,2900,3300,3000,250,400,550,750,950]
@@ -669,7 +669,7 @@ function graded(k,g,add=false){
  return Math.round(v*(j?[.88,1.16,1.48]:[.81,1.23,1.88])[g])
  })
 }
-function need(k){return air(k)?'對空':[5,11].includes(k)?'破盾':[8,9].includes(k)?'重擊':''}
+function need(k){return air(k)?'對空':k===9?'重擊':''}
 const hints={'對空':'遠程兵或白月使','破盾':'墨系或戟陣','重擊':'盾、陶系或其合成兵'}
 function tags(i){
  if(!i)return []
@@ -1204,7 +1204,7 @@ function home(){
  btn(100,848,520,109,'單機模式',startSolo,true)
  btn(100,982,520,109,'多人聯機模式',()=>notice=true)
  tx('聯機功能尚未開放',360,1139,21,dim)
- btn(445,22,249,73,'全螢幕 · 分享',()=>toolsPanel());tx('朋友試玩版   v0.9.5.7',360,1210,22,gold)
+ btn(445,22,249,73,'全螢幕 · 分享',()=>toolsPanel());tx('朋友試玩版   v0.9.5.8',360,1210,22,gold)
  if(notice){hits=[];box(0,0,720,1280,'#060a12cb',null);box(60,466,600,348,ink,gold)
  tx('多人聯機模式',360,548,34,gold);tx('此版本尚未開放聯機，請先體驗單機模式。',360,627,23,white)
  btn(154,690,412,83,'返回主頁',()=>notice=false,true)}
@@ -1298,7 +1298,7 @@ function toolsPanel(mode){
  async function send(txt){try{if(navigator.share){await navigator.share({text:txt});return}await navigator.clipboard.writeText(txt);info.textContent='已複製，可貼到訊息傳給朋友。'}catch(e){if(e.name==='AbortError')return;info.textContent='請長按或選取下方文字複製。';let a=document.getElementById('manual');a.hidden=false;a.value=txt;a.select()}}
  document.getElementById('manual').hidden=true
  document.getElementById('invite').onclick=()=>send('一起試玩《爐燈》 '+url)
- document.getElementById('reportBtn').onclick=()=>{if(!feedback.value.trim())return feedback.focus();send('《爐燈》v0.9.5.7 '+(S&&!S.free?'第 '+S.round+' 關':'')+'　'+feedback.value.trim())}
+ document.getElementById('reportBtn').onclick=()=>{if(!feedback.value.trim())return feedback.focus();send('《爐燈》v0.9.5.8 '+(S&&!S.free?'第 '+S.round+' 關':'')+'　'+feedback.value.trim())}
  d.showModal();if(mode==='nick')nick.focus()
 }
 
