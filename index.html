@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon180.png"><link rel="icon" href="./icon192.png"><meta name="theme-color" content="#101b25"><meta name="apple-mobile-web-app-capable" content="yes"> <title>爐燈・鎮魂｜v0.9.5.9 朋友試玩版</title>
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon180.png"><link rel="icon" href="./icon192.png"><meta name="theme-color" content="#101b25"><meta name="apple-mobile-web-app-capable" content="yes"> <title>爐燈・鎮魂｜v0.9.5.10 朋友試玩版</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#07090c;color:#edcd9e;display:grid;place-items:center;height:100dvh;overflow:hidden}canvas{width:min(100vw,56.25vh);width:min(100vw,56.25dvh);height:auto;touch-action:none;user-select:none}p{position:absolute;letter-spacing:.3em;pointer-events:none}canvas.wide{width:min(100vw,177.777dvh)}
 @media (orientation:portrait){canvas.wide{position:fixed;left:50%;top:50%;width:min(100dvh,177.777vw);transform:translate(-50%,-50%) rotate(90deg)}}body{overflow:hidden}</style>
 <style>
@@ -618,12 +618,12 @@ const foes=[
  ['寒江靈','遠射降低攻速',535,60,186,70,129],
  ['血骨斧兵','疾攻・吸血',660,74,50,93,142],
  ['吞山屠夫','高生命重擊',995,95,60,57,158],
- ['隱焰飛龍','隱形飛行・需遠程',840,90,66,90,177],
+ ['隱焰飛龍','隱形飛行',840,90,66,90,177],
  ['金障魔將','護盾・半血狂暴',674,76,55,79,199],
  ['失控機關匠','震擊濺射',2750,68,75,45,115],
  ['雙生古木','雙王並進・震擊',3546,73,83,40,185],
  ['黑山武僧','半血加速連擊',10400,98,83,53,265],
- ['蒼穹雙龍','雙王飛行・需遠程',9060,84,147,48,350],
+ ['蒼穹雙龍','雙王飛行',9060,84,147,48,350],
  ['斷燈冥主','半血狂暴・密集增援',18500,116,87,48,500]
 ]
 const chapter=()=>gates.findIndex(n=>n>=S.round),king=()=>gates.includes(S.round),artId=k=>k===12?110:k<12?130+k:129+k
@@ -656,7 +656,7 @@ function spawn(){
  let grade=boss?0:drawGrade(k)
  let [hp,atk]=graded(k,grade,add)
  if(add)hp=Math.round(hp*(1+Math.max(0,elapsed/(gap(k)*10)-5)*(k<14?.24:.43)))
- units.push({i:enemyImage(k,grade,add),grade,kind:add?-1:k,side:1,d,boss,hp,max:hp,armor:need(k)==='重擊',shield:[5,11].includes(k)?Math.round(hp*.28):0,air:!add&&air(k),hidden:k===2||k===10,x:b?(add?1147+Math.floor(index/5)*82:1010):cx+Math.cos(a)*rad-Math.sin(a)*off,y:b?cy+(add?(index%5-2)*89:pair(k)?(d?98:-98):0):cy+(Math.sin(a)*rad+Math.cos(a)*off)*iso,atk,range:r,ranged:range,cd:boss?1.56:k===9?1.9:1.27,t:[],delay:.35,face:b||d===0?-1:1,spd:add?68:foes[k][5]})
+ units.push({i:enemyImage(k,grade,add),grade,kind:add?-1:k,side:1,d,boss,hp,max:hp,armor:trait(k)==='重擊',shield:[5,11].includes(k)?Math.round(hp*.28):0,air:!add&&air(k),hidden:k===2||k===10,x:b?(add?1147+Math.floor(index/5)*82:1010):cx+Math.cos(a)*rad-Math.sin(a)*off,y:b?cy+(add?(index%5-2)*89:pair(k)?(d?98:-98):0):cy+(Math.sin(a)*rad+Math.cos(a)*off)*iso,atk,range:r,ranged:range,cd:boss?1.56:k===9?1.9:1.27,t:[],delay:.35,face:b||d===0?-1:1,spd:add?68:foes[k][5]})
  }
  if(b&&!spawned){make(0,false,0);if(pair(k))make(2,false,0)}
  if(b&&units.filter(v=>v.side&&!v.boss&&v.hp).length>=50){wait=.2;return}
@@ -675,14 +675,11 @@ function graded(k,g,add=false){
  return Math.round(v*(j?[.88,1.16,1.48]:[.81,1.23,1.88])[g])
  })
 }
-function need(k){return air(k)?'對空':k===9?'重擊':''}
-const hints={'對空':'遠程兵或白月使','破盾':'墨系或戟陣','重擊':'盾、陶系或其合成兵'}
 function tags(i){
  if(!i)return []
  let roots=traits(i)
  return [stat(i).range>155?'對空':'',(roots.includes(7)||i===38)?'破盾':'',roots.some(n=>n===0||n===4)?'重擊':''].filter(Boolean)
 }
-function capable(k){return !need(k)||S.board.slice(0,12).some(n=>tags(n).includes(need(k)))}
 
 // Preserve the previous average mix without imposing quotas.
 function odds(k){
@@ -841,9 +838,7 @@ function fighter(i,j){
  return {...home,...p,abilities:tags(i),i,j,hp,max:hp,home,side:0,ranged:back,range:p.range+(back&&!inner(j)?100:0),shield:p.skill==="陶衣"?Math.round(hp*.22):0,cd:p.cd*(back&&!inner(j)?.88:1),delay:.08,face:home.x<cx?-1:1}
 }
 function launch(k){
- if(!S.board.slice(0,12).some(n=>n&&!isHero(n)))return say('請先招募或拖一名士兵上陣')
  if(king()?k!==12+chapter():k<0||k>=caps[chapter()])return
- if(!capable(k))return say('需要'+need(k)+'：'+hints[need(k)])
  camp();route=k;scene='battle';units=[];shots=[];effects=[];loot=bossLoot=0;tally=[0,0,0];kills=spawned=wait=0;clock=3;lastSound=-1
  if(k>=12)base.x=98
  S.board.slice(0,12).forEach((n,j)=>{if(n)units.push(fighter(n,j))})
@@ -1211,7 +1206,7 @@ function home(){
  btn(100,848,520,109,'單機模式',startSolo,true)
  btn(100,982,520,109,'多人聯機模式',()=>notice=true)
  tx('聯機功能尚未開放',360,1139,21,dim)
- btn(445,22,249,73,'全螢幕 · 分享',()=>toolsPanel());tx('朋友試玩版   v0.9.5.9',360,1210,22,gold)
+ btn(445,22,249,73,'全螢幕 · 分享',()=>toolsPanel());tx('朋友試玩版   v0.9.5.10',360,1210,22,gold)
  if(notice){hits=[];box(0,0,720,1280,'#060a12cb',null);box(60,466,600,348,ink,gold)
  tx('多人聯機模式',360,548,34,gold);tx('此版本尚未開放聯機，請先體驗單機模式。',360,627,23,white)
  btn(154,690,412,83,'返回主頁',()=>notice=false,true)}
@@ -1234,7 +1229,7 @@ function hub(){
  btn(199,577,322,124,S.free?'重置試煉':king()?'出戰 · 首領':'出戰',deploy,true)
 
  let army=S.board.slice(0,12).filter(Boolean),n=army.length
- tx(n===1?'前往兵營招募第一名士兵':'上陣 '+n+' / 12　·　備戰席 '+S.board.slice(12).filter(Boolean).length+' / 7',360,803,25,white)
+ tx(n===1?'可單獨出戰，或到兵營招募士兵':'上陣 '+n+' / 12　·　備戰席 '+S.board.slice(12).filter(Boolean).length+' / 7',360,803,25,white)
  let w=Math.min(125,650/n)
  army.forEach((id,i)=>portrait(id,360+(i-(n-1)/2)*w,1065,126,w))
  box(0,1082,720,198,'#09111bef','#93714a')
@@ -1291,7 +1286,7 @@ function guide(){
  if(t===1){ellipse(360,562,211,108,null,jade,3);ellipse(360,562,105,59,null,gold,3);lamp(360,532,132,now);portrait(4,246,582,130);portrait(8,564,582,134)}
  if(t===2){[4,8,37].forEach((n,i)=>{portrait(n,159+202*i,602,148,153);tx(names[n],159+202*i,645,24,gold)});tx('＋',255,543,30,white);tx('→',465,543,29,white)}
  if(t===3){portrait(102,159,646,198);tx('⚔',365,556,54,gold);portrait(110,544,646,192)}
- ;[['開局送一名學徒，之後在兵營上方點「購買 1 名」。','每名學徒 1,000 金，選兵系再付 6,000 金升階。','新兵會自動上陣，滿陣後進入備戰席。'],['拖到空地自由站位，開戰後全軍自動接敵。','近戰放內圈增加生命，遠程放外圈加強射擊。','最下方七格是備戰席，這些士兵不會參戰。'],['在「合成表」追蹤 B1，分別升盾、弓至四階。','在備戰區按住鐵衛，羽射手會亮起。','拖到發光的羽射手上放開，命燈便會融合。'],['按「出戰」選路，留意對空、破盾和重擊要求。','一般關四面迎敵，首領關轉橫屏向右進攻。','擊殺立即得金，守到時間結束另有通關獎金。']][t].forEach((line,i)=>tx(line,360,753+i*62,25,i===1?gold:paper,'center',571))
+ ;[['開局送一名學徒，之後在兵營上方點「購買 1 名」。','每名學徒 1,000 金，選兵系再付 6,000 金升階。','新兵會自動上陣，滿陣後進入備戰席。'],['拖到空地自由站位，開戰後全軍自動接敵。','近戰放內圈增加生命，遠程放外圈加強射擊。','最下方七格是備戰席，這些士兵不會參戰。'],['在「合成表」追蹤 B1，分別升盾、弓至四階。','在備戰區按住鐵衛，羽射手會亮起。','拖到發光的羽射手上放開，命燈便會融合。'],['按「出戰」選路，留意禁療、重擊和空中屬性。','一般關四面迎敵，首領關轉橫屏向右進攻。','擊殺立即得金，守到時間結束另有通關獎金。']][t].forEach((line,i)=>tx(line,360,753+i*62,25,i===1?gold:paper,'center',571))
  if(t)btn(78,963,173,97,'上一步',()=>pageGuide--)
  btn(t?273:77,963,t?367:566,97,t===3?(scene==='title'?'選擇英雄':'進入兵營'):'下一步',()=>{if(t<3)pageGuide++;else{dismissGuide();if(scene!=='title')enterHall()}},true)
 }
@@ -1305,7 +1300,7 @@ function toolsPanel(mode){
  async function send(txt){try{if(navigator.share){await navigator.share({text:txt});return}await navigator.clipboard.writeText(txt);info.textContent='已複製，可貼到訊息傳給朋友。'}catch(e){if(e.name==='AbortError')return;info.textContent='請長按或選取下方文字複製。';let a=document.getElementById('manual');a.hidden=false;a.value=txt;a.select()}}
  document.getElementById('manual').hidden=true
  document.getElementById('invite').onclick=()=>send('一起試玩《爐燈》 '+url)
- document.getElementById('reportBtn').onclick=()=>{if(!feedback.value.trim())return feedback.focus();send('《爐燈》v0.9.5.9 '+(S&&!S.free?'第 '+S.round+' 關':'')+'　'+feedback.value.trim())}
+ document.getElementById('reportBtn').onclick=()=>{if(!feedback.value.trim())return feedback.focus();send('《爐燈》v0.9.5.10 '+(S&&!S.free?'第 '+S.round+' 關':'')+'　'+feedback.value.trim())}
  d.showModal();if(mode==='nick')nick.focus()
 }
 
@@ -1534,7 +1529,6 @@ function popup(){
  if(modal==='routes'){
  let boss=king(),last=caps[chapter()]-1,k=selectedRoute,f=foes[k]
  panel('第 '+S.round+' 關　'+(boss?'首領決戰':'選擇路線'),closePanel)
- let armed=S.board.slice(0,12).some(i=>i&&!isHero(i)),aa=S.board.slice(0,12).filter(i=>i&&stat(i).range>155).length
  tx(boss?'擊破所有首領即可過關　·　不限時':'距首領 '+(gates[chapter()]-S.round)+' 戰　·　已開放 '+(last+1)+' / 12 路',360,241,24,jade)
  if(!boss){
  for(let i=0;i<12;i++){
@@ -1565,9 +1559,9 @@ function popup(){
  tx((pair(k)?'雙王右側進場':'右側進場')+'　·　持續增援',x,860,21,dim)
  tx('每王 +'+fmt(drop(k,0,true))+'　通關 +'+fmt(prize(k))+' 金',x,906,23,gold);tx('增援掉金　'+ranks.map((r,j)=>r+' '+fmt(drop(k,j))).join('　'),x,953,20,paper)
  }
- let issue=!armed?'請先招募一名士兵':!capable(k)?'缺'+need(k)+'　請上陣'+hints[need(k)] :''
- tx(issue||(need(k)?need(k)+'已備　·　':'')+(boss?'增援生命隨時間逐漸提高':noHeal(k)?'禁療期間護盾有效':'守到倒數結束，失守保留掉金'),360,1014,23,issue?'#ff9773':dim)
- btn(74,1047,572,92,issue?'返回布陣':'迎戰　›',()=>issue?closePanel():launch(k),true)
+ const note=air(k)?'空中　·　飛行敵人可避開近戰攻擊':noHeal(k)?'禁療　·　我方無法回血，護盾仍有效':trait(k)==='重擊'?'重擊　·　重擊可擊碎敵方護甲':boss?'增援生命隨時間逐漸提高':'守到倒數結束，失守保留掉金'
+ tx(note,360,1014,23,dim)
+ btn(74,1047,572,92,'迎戰　›',()=>launch(k),true)
  return}
  if(modal==='grave'){
  panel('墓地　'+S.dead.length,closePanel)
@@ -1583,7 +1577,7 @@ function popup(){
  tx(re?'新遊戲會覆蓋目前進度':'遣返後無法從墓地復活',360,510,30)
  btn(135,712,450,97,'確認',()=>{if(re)fresh(chosenSlot);else{S.gold+=fee(S.board[chosenSlot]);S.board[chosenSlot]=0;save();closePanel()}},true);return}
  panel('守燈手記',closePanel)
- ;['新局贈一名學徒，其後每名 1,000 金。','點場上士兵可直接前往兵營進化。','燈芯門拖至英雄可覺醒，倒下下戰歸隊。','戟陣與墨系破盾並增傷 25%，盾陶重擊碎甲。','第 4、9、13、17、20 關為首領戰。','內圈生命 +35%，外圈遠程射程及攻速提升。','備戰席不上陣。點合成表可追蹤材料。','擊殺即得金，失守保留，通關另有獎金。','一階兵需一名學徒和 6,000 金。','命燈熄滅扣一次重試，飛行戰需遠程。','剩餘重試　'+S.lives].forEach((s,i)=>tx(s,64,254+i*67,24,i%2?paper:gold,'left',594))
+ ;['新局贈一名學徒，其後每名 1,000 金。','點場上士兵可直接前往兵營進化。','燈芯門拖至英雄可覺醒，倒下下戰歸隊。','戟陣與墨系破盾並增傷 25%，盾陶重擊碎甲。','第 4、9、13、17、20 關為首領戰。','內圈生命 +35%，外圈遠程射程及攻速提升。','備戰席不上陣。點合成表可追蹤材料。','擊殺即得金，失守保留，通關另有獎金。','一階兵需一名學徒和 6,000 金。','命燈熄滅扣一次重試，遠程可對空。','剩餘重試　'+S.lives].forEach((s,i)=>tx(s,64,254+i*67,24,i%2?paper:gold,'left',594))
  btn(46,1024,305,90,'新手教學',()=>{closePanel();pageGuide=0},true)
  btn(366,1024,308,90,'返回主頁',()=>{choosing=false;scene='title';closePanel()})
 }

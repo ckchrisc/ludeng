@@ -1,4 +1,4 @@
-const prefix='ludeng:'+self.registration.scope+':', cacheID=prefix+'0959'
+const prefix='ludeng:'+self.registration.scope+':', cacheID=prefix+'09510'
 const root=new URL('./',self.registration.scope).href
 self.addEventListener('install',ev=>ev.waitUntil((async()=>{
  const c=await caches.open(cacheID)
